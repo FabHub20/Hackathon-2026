@@ -1,0 +1,29 @@
+# Reverse proxy for production: HTTPS certificates from Let's Encrypt, renewed by Caddy.
+# DOMAIN and ACME_EMAIL come from .env (see docker-compose.prod.yml).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Documents are at most 10 MB; refuse anything far bigger before it reaches Next.js.
+	request_body {
+		max_size 12MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	reverse_proxy front:3000 {
+		# The visitor's address only, never what the browser claims: Next.js passes it on to
+		# the API, whose rate limits count visitors (README, "Rate limits and proxies").
+		header_up X-Forwarded-For {remote_host}
+	}
+}

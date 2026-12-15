@@ -1,0 +1,128 @@
+# Production stack: `docker compose -f docker-compose.prod.yml up -d --build`.
+# Differences with docker-compose.yml (development):
+#   - Caddy in front, the only published service: HTTPS on 443, HTTP on 80 redirects to it;
+#   - no Mailpit: real SMTP settings come from .env;
+#   - no port published for the database, the API or Next.js;
+#   - a scheduler that runs `purge-personal-data` once a day (GDPR retention periods);
+#   - Ollama for the writing assistant, only with `--profile ai`.
+name: fierelink-prod
+
+x-api: &api
+  build: ./back
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - uploads:/app/uploads
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  back:
+    <<: *api
+    environment:
+      ENVIRONMENT: production
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      PUBLIC_APP_URL: https://${DOMAIN:?set DOMAIN in .env}
+      # Only Next.js may tell the API who the visitor is (X-Forwarded-For).
+      FORWARDED_ALLOW_IPS: 172.30.43.10
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Applies the retention periods once a day: visitors' names and e-mails a few months after
+  # the fair, survey free texts after two years. Its output goes to `docker compose logs`.
+  scheduler:
+    <<: *api
+    environment:
+      ENVIRONMENT: production
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      PUBLIC_APP_URL: https://${DOMAIN:?set DOMAIN in .env}
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python -m app.cli purge-personal-data || echo "purge-personal-data failed" >&2
+          sleep 86400
+        done
+    depends_on:
+      # The API container applies the migrations at start-up.
+      back:
+        condition: service_healthy
+
+  front:
+    build: ./front/fierelink
+    restart: unless-stopped
+    environment:
+      API_URL: http://back:8000
+    depends_on:
+      back:
+        condition: service_healthy
+    networks:
+      default:
+        ipv4_address: 172.30.43.10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - front
+
+  # Free writing assistant running on this server: no text leaves it. Start with
+  # `docker compose -f docker-compose.prod.yml --profile ai up -d`, then once:
+  # `docker compose -f docker-compose.prod.yml exec ollama ollama pull qwen2.5:3b`
+  # and set AI_BASE_URL=http://ollama:11434/v1 in .env. About 4 GB of RAM.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.43.0/24
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:
+  ollama:

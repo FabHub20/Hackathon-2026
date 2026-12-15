@@ -1,0 +1,277 @@
+@import "tailwindcss";
+
+/* FiereLink Corsican village fair palette (from mockup & AGENTS.md), WCAG AA contrast. */
+@theme {
+  --color-primary: #5a3378;
+  --color-primary-dark: #4a2863;
+  --color-primary-deep: #3e2154;
+  --color-secondary: #d5b57b;
+  --color-secondary-hover: #e4c894;
+  --color-secondary-light: #f8f1e3;
+  --color-terra: #b4532a;
+  --color-terra-dark: #8e3b17;
+  --color-terra-soft: #f8e6dc;
+  --color-maquis: #2f6b4f;
+  --color-maquis-dark: #1f4f39;
+  --color-maquis-soft: #e3efe8;
+  --color-violet-soft: #f1eaf6;
+  --color-track: #eadfd0;
+  --color-tabs-bg: #f3e9da;
+  --color-bg-main: #ffffff;
+  --color-bg-surface: #fbf7f1;
+  --color-text-dark: #000000;
+  --color-text-body: #333333;
+  --color-text-light: #ffffff;
+  --color-danger: #a4161a;
+  --color-danger-light: #fdecec;
+  --color-success: #2f6b4f;
+  --color-success-light: #e3efe8;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-atkinson), sans-serif;
+}
+
+/* 18px base: comfortable for senior readers, scalable by the dashboard A/A+/A++ text size bar. */
+html {
+  font-size: 112.5%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-surface);
+  color: var(--color-text-body);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+.disp {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+a {
+  text-underline-offset: 0.22em;
+}
+
+/* Signature accessible focus ring from the mockup: gold inner + violet halo. */
+:focus-visible {
+  outline: 3px solid #d5b57b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #5a3378;
+}
+
+/* Route-aware shell layout (controlled by data-shell on <html>, immune to hidden Next.js <Activity> DOM). */
+.site-main-container {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 1200px;
+  padding: 2rem 1.25rem 6rem;
+}
+
+@media (min-width: 640px) {
+  .site-main-container {
+    padding: 2.5rem 2.5rem 4.5rem;
+  }
+}
+
+html[data-shell="hero"] .site-main-container,
+html[data-shell="dashboard"] .site-main-container {
+  max-width: none;
+  padding: 0;
+}
+
+html[data-shell="hero"] .site-global-header,
+html[data-shell="hero"] .site-global-footer,
+html[data-shell="dashboard"] .site-global-header,
+html[data-shell="dashboard"] .site-global-footer {
+  display: none;
+}
+
+/* Keep Leaflet zoom & attribution controls unobstructed on both mobile PWA and desktop Home. */
+#carte .leaflet-top.leaflet-left {
+  left: auto;
+  right: 10px;
+  top: 10px;
+}
+
+#carte .leaflet-bottom.leaflet-right {
+  bottom: 28px;
+  z-index: 390;
+}
+
+@media (min-width: 768px) {
+  #carte .leaflet-top.leaflet-left {
+    left: 12px;
+    right: auto;
+    top: 126px;
+  }
+
+  #carte .leaflet-bottom.leaflet-right {
+    bottom: 92px;
+  }
+}
+
+/* Warm Corsican village fair card surfaces (matches mockup shadow & radius). */
+.tactile-card {
+  border: 1px solid var(--color-track);
+  background: var(--color-bg-main);
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(60, 30, 10, 0.07);
+}
+
+.tactile-card-ink {
+  border: 1px solid var(--color-track);
+  background: var(--color-bg-main);
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(60, 30, 10, 0.11);
+}
+
+/* Mockup icon & motion utilities */
+.ic {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.flag {
+  transform-origin: 50% 0;
+  /* Two swings (under 5 s): moving content must stop by itself (RGAA 13.8). */
+  animation: sway 2.4s ease-in-out 2 alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.grow {
+  transform-origin: left;
+  animation: grow 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.tile {
+  overflow: hidden;
+}
+
+.tile > .tile-media {
+  transition: transform 0.5s ease;
+}
+
+.tile:hover > .tile-media {
+  transform: scale(1.06);
+}
+
+.lift {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.lift:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+  box-shadow: 0 12px 28px rgba(60, 30, 10, 0.16);
+}
+
+.btn {
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.btn:hover {
+  background: #4a2863;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-or {
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.btn-or:hover {
+  background: #e4c894;
+}
+
+.btn-or:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Printed reports (grant report): only the content, in black on white. */
+@media print {
+  header,
+  nav,
+  footer,
+  form,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    color: #000000;
+    background: #ffffff;
+    font-size: 11pt;
+  }
+
+  section,
+  table,
+  tr {
+    break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none;
+    color: #000000;
+  }
+}

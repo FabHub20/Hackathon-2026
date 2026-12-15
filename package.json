@@ -1,0 +1,9 @@
+{
+  "name": "fierelink-monorepo",
+  "private": true,
+  "scripts": {
+    "check": "npm run check:back && npm run check:front",
+    "check:back": "cd back && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations && uv run pytest",
+    "check:front": "npm --prefix front/fierelink run check"
+  }
+}

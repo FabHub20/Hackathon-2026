@@ -7,3 +7,13 @@ OBLIGATIONS
 - Ne jamais simplifier.
 - Lire la doc si besoin.
 - Poser des questions si besoin d'eclaircissement.
+- Des personnes agées peuvent utiliser l'application, des personnes avec des handicaps peuvent utiliser l'application, donc penser enormément à l'accessibilité et à l'UX. Toujours vérifier ceci après des changements dans ce domaine.
+- Table de couleurs : 
+    --color-primary: #5A3378;      /* Violet principal */
+    --color-secondary: #D5B57B;    /* Or / Sable */
+    --color-bg-main: #FFFFFF;      /* Fond de page */
+    --color-text-dark: #000000;    /* Titres et bordures */
+    --color-text-body: #333333;    /* Texte courant */
+    --color-text-light: #FFFFFF;   /* Texte sur fond violet (actif) */
+- Stack : Next React, TypeScript, FastAPI, PostgreSQL, TailwindCSS, Migration : Alembic, ORM : SQLAlchemy, Auth : JWT, Tests : Pytest, Conteneur docker, paiement Klarna. Déploiement : CI (pas CD pour l'instant)
+- Respect du RGPD, gestion de données personnelles, cookies...
