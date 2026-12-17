@@ -132,16 +132,17 @@ export function DashboardAppShell({
             </Suspense>
             <Link
               href={`/${locale}/dashboard/me`}
-              className="hidden min-h-[44px] items-center gap-2.5 rounded-full border border-track bg-bg-surface py-1 pl-1.5 pr-3.5 text-sm font-bold text-text-dark no-underline hover:border-primary hover:bg-violet-soft md:inline-flex"
+              className="inline-flex min-h-[52px] max-w-full items-center gap-2.5 rounded-full border border-track bg-bg-surface py-1 pl-1.5 pr-3.5 text-sm font-bold text-text-dark no-underline hover:border-primary hover:bg-violet-soft"
             >
               <span
                 aria-hidden="true"
-                className="inline-flex size-8 items-center justify-center rounded-full bg-secondary-light text-xs font-extrabold text-primary"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-light text-xs font-extrabold text-primary"
               >
                 {initialsOf(userName)}
               </span>
-              <span className="max-w-[180px] truncate">
-                {userName} · {roleLabel}
+              <span className="min-w-0 max-w-[16rem] leading-snug">
+                <span className="block truncate">{userName}</span>
+                <span className="block break-words text-primary">{roleLabel}</span>
               </span>
             </Link>
           </div>
