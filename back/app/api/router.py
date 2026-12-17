@@ -13,6 +13,7 @@ from app.api.routes import (
     files,
     health,
     me,
+    metric,
     organizations,
     payments,
     public_access,
@@ -56,3 +57,4 @@ api_router.include_router(public_surveys.router)
 api_router.include_router(payments.router)
 # Generic module CRUD last: the dedicated routes above take precedence on overlapping paths.
 api_router.include_router(build_router(RESOURCES))
+api_router.include_router(metric.router)

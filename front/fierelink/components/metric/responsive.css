@@ -1,0 +1,116 @@
+@media (max-width: 900px) {
+  .metric .workspace {
+    flex-direction: column-reverse;
+  }
+  .metric aside {
+    width: 100%;
+    height: 32%;
+    border-top: 1px solid #d6c9df;
+    padding: 0 12px 12px;
+  }
+  .metric .head {
+    padding: 0;
+  }
+  .metric .summary {
+    padding: 8px 12px;
+  }
+  .metric .summary strong {
+    display: inline;
+    font-size: 1.15rem;
+    margin-left: 10px;
+  }
+  .metric .private,
+  .metric footer:has(.controls) b,
+  .metric footer:has(.controls) > span:first-child {
+    display: none;
+  }
+  .metric nav,
+  .metric header,
+  .metric footer {
+    padding: 6px 9px;
+    gap: 6px;
+  }
+  .metric nav button,
+  .metric header button,
+  .metric .controls button {
+    padding: 6px 10px;
+    font-size: 0.86rem;
+  }
+  .metric .site strong {
+    font-size: 1.04rem;
+  }
+  .metric .site span {
+    font-size: 0.76rem;
+  }
+  .metric .switch {
+    top: 6px;
+    left: 7px;
+  }
+  .metric .zoom {
+    right: 6px;
+    top: auto;
+    bottom: 22px;
+    transform: none;
+  }
+  .metric .north {
+    top: 6px;
+    right: 13px;
+  }
+  .metric .scale {
+    left: 6px;
+    bottom: 23px;
+  }
+  .metric footer {
+    font-size: 0.83rem;
+  }
+  .metric footer:has(.controls) {
+    justify-content: center;
+  }
+}
+@media (max-height: 700px) {
+  .metric .north {
+    display: none;
+  }
+  .metric .zoom {
+    flex-direction: row;
+    right: 5px;
+    bottom: 19px;
+    top: auto;
+    transform: none;
+  }
+  .metric .scale {
+    bottom: 20px;
+    padding: 4px;
+  }
+  .metric .scale small {
+    display: none;
+  }
+  .metric aside {
+    max-height: 36vh;
+  }
+}
+@media (min-width: 901px) {
+  .metric aside {
+    max-height: none;
+  }
+}
+@media (max-width: 900px) and (max-height: 540px) {
+  .metric .workspace {
+    flex-direction: row;
+  }
+  .metric aside {
+    width: 280px;
+    height: 100%;
+    max-height: none;
+  }
+  .metric header {
+    padding: 2px;
+  }
+  .metric nav {
+    padding: 2px;
+  }
+  .metric footer {
+    min-height: 32px;
+    padding: 2px;
+  }
+}
