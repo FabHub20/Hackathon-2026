@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricLink } from "@/components/metric/entry";
 import { useState } from "react";
 
 import { CrudForm } from "@/components/dashboard/crud-form";
@@ -196,6 +197,7 @@ export function MapEditor({
 
   return (
     <div className="space-y-8">
+      {activeSite && <MetricLink site={activeSite.id} locale={locale} />}
       {sites.length > 1 && (
         <div role="group" aria-label={t.selectSite} className="flex flex-wrap gap-3">
           {sites.map((site) => (

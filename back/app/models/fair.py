@@ -141,3 +141,14 @@ class ProgramEvent(Entity):
     is_public: Mapped[bool] = flag(default=True)
 
     __table_args__ = (CheckConstraint("ends_at > starts_at", name="times_ordered"),)
+
+
+class MetricPlan(Entity):
+    """One private working layout per site. Never included in public fair responses."""
+
+    __tablename__ = "metric_plans"
+    site_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("sites.id", ondelete="CASCADE"), unique=True
+    )
+    revision: Mapped[int]
+    document: Mapped[dict[str, Any]] = mapped_column(JSONB)

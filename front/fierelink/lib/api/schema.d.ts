@@ -2994,6 +2994,24 @@ export interface paths {
         patch: operations["update_survey_question_options_api_v1_survey_question_options__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/sites/{site_id}/metric-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_v1_sites__site_id__metric_plan_get"];
+        /** Save Plan */
+        put: operations["save_plan_api_v1_sites__site_id__metric_plan_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3214,6 +3232,26 @@ export interface components {
             audience?: components["schemas"]["AnnouncementAudience"] | null;
             /** Published At */
             published_at?: string | null;
+        };
+        /** AreaItem */
+        AreaItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "boundary" | "excluded" | "sector";
+            /** Name */
+            name: string;
+            /** Rings */
+            rings: [
+                number,
+                number
+            ][][];
         };
         /** AssistantDraft */
         AssistantDraft: {
@@ -3520,6 +3558,33 @@ export interface components {
          * @enum {string}
          */
         BookletFormat: "quarter" | "half" | "full" | "inside_back_cover" | "back_cover";
+        /** BoothItem */
+        BoothItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "stand";
+            /** Name */
+            name: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Width */
+            width: number;
+            /** Depth */
+            depth: number;
+            /** Height */
+            height: number;
+            /** Angle */
+            angle: number;
+        };
         /** Budget */
         Budget: {
             /** Income */
@@ -4638,6 +4703,28 @@ export interface components {
         /** MembershipUpdate */
         MembershipUpdate: {
             role: components["schemas"]["MemberRole"];
+        };
+        /** MetricDraft */
+        MetricDraft: {
+            /**
+             * Version
+             * @constant
+             */
+            version: 1;
+            /** Lon */
+            lon: number;
+            /** Lat */
+            lat: number;
+            /** Areas */
+            areas: components["schemas"]["AreaItem"][];
+            /** Stands */
+            stands: components["schemas"]["BoothItem"][];
+        };
+        /** MetricSnapshot */
+        MetricSnapshot: {
+            /** Revision */
+            revision: number;
+            document: components["schemas"]["MetricDraft"];
         };
         /** MyAnnouncementRead */
         MyAnnouncementRead: {
@@ -17225,6 +17312,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SurveyQuestionOptionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_sites__site_id__metric_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_plan_api_v1_sites__site_id__metric_plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetricSnapshot"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricSnapshot"];
                 };
             };
             /** @description Validation Error */
