@@ -25,6 +25,18 @@ test("metric draft: draw, rotate, measure and reopen on a dedicated pilot site",
       await plane.click({ position: { x: b.width * x, y: b.height * y } });
     await button("Fermer le tracé (4)").click();
   }
+  const drag = async (item: import("@playwright/test").Locator) => {
+    const b = (await item.boundingBox())!;
+    const x = b.x + b.width / 2,
+      y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 36, y + 12, { steps: 10 });
+    await expect.poll(async () => (await item.boundingBox())!.x - b.x).toBeCloseTo(36, -1);
+    await page.mouse.up();
+    await expect.poll(async () => (await item.boundingBox())!.x - b.x).toBeCloseTo(36, -1);
+  };
+  await drag(plane.locator("path[data-id]").first());
   await button("Mesurer").click();
   await plane.click({ position: { x: 200, y: 200 } });
   await plane.click({ position: { x: 400, y: 200 } });
@@ -45,6 +57,8 @@ test("metric draft: draw, rotate, measure and reopen on a dedicated pilot site",
     await expect(dialog.getByText("2,50 m²", { exact: true })).toBeVisible();
     await button("Zoom arrière").click();
   }
+  await drag(plane.locator("path[data-id]").last());
+  await expect(angle).toHaveValue("37,00");
   await button("Carte").click();
   await expect(dialog.getByLabel("Largeur (m)")).toHaveValue("2,50");
   await button("Plan 2D").click();
@@ -72,4 +86,31 @@ test("metric draft: draw, rotate, measure and reopen on a dedicated pilot site",
   expect(new URL(page.url()).searchParams.has("atelier")).toBe(false);
   await link.click();
   await expect(dialog.getByRole("button", { name: new RegExp("^" + number + " ") })).toBeVisible();
+});
+
+test("simple map: drag zone and stand markers into their edit forms", async ({ page }) => {
+  const url = process.env.E2E_METRIC_URL;
+  test.skip(
+    !process.env.E2E_DRAG_FIXTURE || !url || !/^http:\/\/(127\.0\.0\.1|localhost):/.test(url),
+    "Local site with Zone drag and D99",
+  );
+  await page.goto(url!.replace("?atelier=", "?site="));
+  for (const [label, idx] of [
+    ["D99", 1],
+    ["Zone drag", 0],
+  ] as const) {
+    await page.getByRole("button", { name: "Consulter", exact: true }).click();
+    const marker = page.locator(`.leaflet-marker-icon[title^="${label}"]`);
+    await marker.hover();
+    const b = (await marker.boundingBox())!;
+    await page.mouse.move(b.x + 14, b.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 54, b.y + 24, { steps: 10 });
+    await page.mouse.up();
+    const input = page.locator('input[name="map_geometry"]').nth(idx);
+    await expect(input).not.toHaveValue("");
+    const g = JSON.parse(await input.inputValue());
+    if (idx) expect(g.lng).toBeGreaterThan(9.0322);
+    else expect(g.bounds[0][1]).toBeGreaterThan(9.0312);
+  }
 });

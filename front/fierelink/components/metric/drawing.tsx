@@ -84,7 +84,7 @@ export function Drawing({
     const target = e.target as SVGElement;
     const id = target.getAttribute("data-id");
     const hit: Hit | undefined =
-      id && tool === "select"
+      id && tool === "select" && !e.shiftKey
         ? {
             id,
             ring: target.dataset.ring === undefined ? undefined : Number(target.dataset.ring),
@@ -95,7 +95,6 @@ export function Drawing({
     e.currentTarget.focus({ preventScroll: true });
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { at: point(e), hit, camera, origin: doc, moved: false };
-    if (hit) select(hit.id);
   }
   function move(e: PointerEvent<SVGSVGElement>) {
     if (!e.isPrimary) return;
@@ -126,24 +125,28 @@ export function Drawing({
       if (validPoint(next)) setCamera({ ...camera, center: next });
       return;
     }
+    setPreview(movedDraft(g, p));
+  }
+  function movedDraft(g: Drag, p: Point): Draft {
     const start = local(g.at),
-      hit = g.hit;
+      hit = g.hit!;
     const delta: Point = [snap(p[0] - start[0]), snap(p[1] - start[1])];
-    if (hit.ring !== undefined) {
+    if (g.origin.areas.some((a) => a.id === hit.id)) {
       const areas = g.origin.areas.map((a) =>
         a.id !== hit.id
           ? a
           : {
               ...a,
               rings: a.rings.map((r, k) =>
-                k !== hit.ring
+                hit.ring !== undefined && k !== hit.ring
                   ? r
-                  : r.map((q, i): Point => (i === hit.vertex ? [q[0] + delta[0], q[1] + delta[1]] : q)),
+                  : r.map((q, i): Point =>
+                      hit.ring === undefined || i === hit.vertex ? [q[0] + delta[0], q[1] + delta[1]] : q,
+                    ),
               ),
             },
       );
-      setPreview({ ...g.origin, areas });
-      return;
+      return { ...g.origin, areas };
     }
     const stands = g.origin.stands.map((s) => {
       if (s.id !== hit.id) return s;
@@ -156,7 +159,7 @@ export function Drawing({
       }
       return { ...s, x: s.x + delta[0], y: s.y + delta[1] };
     });
-    setPreview({ ...g.origin, stands });
+    return { ...g.origin, stands };
   }
   function end(e: PointerEvent<SVGSVGElement>) {
     if (!e.isPrimary) return;
@@ -171,14 +174,21 @@ export function Drawing({
       return;
     }
     if (g.moved) {
-      if (preview && g.hit) {
-        const edit = preview.areas.find((a) => a.id === g.hit?.id);
+      if (g.hit) {
+        const released = movedDraft(g, local(point(e)));
+        const edit = released.areas.find((a) => a.id === g.hit?.id);
         if (edit && !validRings(edit.rings)) error(t.bad);
-        else update(preview);
+        else {
+          update(released);
+          select(g.hit.id);
+        }
       }
       return;
     }
-    if (g.hit) return;
+    if (g.hit) {
+      select(g.hit.id);
+      return;
+    }
     const pos = point(e);
     click(local(pos), points.length >= 3 && length(pos, screen(points[0])) < 16);
   }
@@ -222,6 +232,7 @@ export function Drawing({
       <g key={a.id}>
         <path
           data-id={a.id}
+          style={{ cursor: tool === "select" ? "grab" : "crosshair" }}
           d={a.rings.map((r) => path(coords(r))).join(" ")}
           fillRule="evenodd"
           stroke={col}
@@ -249,7 +260,7 @@ export function Drawing({
                     fill="white"
                     stroke={col}
                     strokeWidth={3}
-                    style={{ cursor: "move" }}
+                    style={{ cursor: tool === "select" ? "grab" : "crosshair" }}
                   />
                 </g>
               );
@@ -275,7 +286,7 @@ export function Drawing({
           fillOpacity=".92"
           stroke="#38204a"
           strokeWidth="2"
-          style={{ cursor: "move" }}
+          style={{ cursor: tool === "select" ? "grab" : "crosshair" }}
         />
         {length(a, b) > 45 && length(b, c) > 21 && (
           <text
@@ -356,6 +367,13 @@ export function Drawing({
       onPointerMove={move}
       onPointerUp={end}
       onPointerLeave={() => setHover(null)}
+      onLostPointerCapture={() => {
+        if (drag.current) {
+          drag.current = null;
+          setPreview(null);
+          outline(null);
+        }
+      }}
       onPointerCancel={() => {
         drag.current = null;
         setPreview(null);
@@ -390,8 +408,8 @@ export function Drawing({
           ) : null,
         )}
       </g>
-      {current.areas.filter((a) => a.id !== selected).map(renderArea)}
-      {current.areas.filter((a) => a.id === selected).map(renderArea)}
+      {current.areas.filter((a) => a.kind === "boundary").map(renderArea)}
+      {current.areas.filter((a) => a.kind !== "boundary").map(renderArea)}
       {current.stands.map((s) => renderStand(s))}
       {tool === "stand" &&
         (rectangle || hover) &&

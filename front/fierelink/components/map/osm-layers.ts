@@ -1,3 +1,4 @@
+import { dragMarker } from "./drag-marker";
 import type L from "leaflet";
 
 import {
@@ -17,6 +18,7 @@ import type {
 } from "@/components/map/osm-canvas";
 import { fill } from "@/lib/i18n/format";
 import {
+  type MapGeometry,
   type BoundsTuple,
   type LatLngTuple,
   geometryCenter,
@@ -170,6 +172,7 @@ export function renderFestivalPlanLayer({
   currentZoom,
   lodLevel,
   enableZoomLod,
+  editable,
   isInspectMode,
   onSelectZone,
   onSelectStand,
@@ -184,9 +187,10 @@ export function renderFestivalPlanLayer({
   currentZoom: number;
   lodLevel: "zones" | "stands";
   enableZoomLod: boolean;
+  editable: boolean;
   isInspectMode: () => boolean;
-  onSelectZone?: (id: string) => void;
-  onSelectStand?: (id: string) => void;
+  onSelectZone?: (id: string, moved?: MapGeometry) => void;
+  onSelectStand?: (id: string, moved?: MapGeometry) => void;
 }) {
   const allZonePts = zones.flatMap((z) => geometryPoints(z.geometry));
   if (allZonePts.length >= 3) {
@@ -212,6 +216,7 @@ export function renderFestivalPlanLayer({
     }
   }
 
+  const shapes = new Map<string, L.Polygon | L.Circle>();
   for (const zone of zones) {
     const style = zoneColors[zone.type];
     const isSelected = selectedId === zone.id;
@@ -232,6 +237,7 @@ export function renderFestivalPlanLayer({
               radius: 16,
               ...shapeOptions,
             });
+    shapes.set(zone.id, layer);
     layer.bindTooltip(escapeHtml(zone.label), { sticky: true });
     layer.on("click", (ev) => {
       if (isInspectMode()) {
@@ -259,8 +265,8 @@ export function renderFestivalPlanLayer({
         iconAnchor: [16, 16],
         html: zoneBadgeHtml(zone.type, style.stroke, isSelected, showCount),
       });
-      leaflet
-        .marker(cluster.center, { icon, title: zone.label, interactive: isInspectMode(), keyboard: isInspectMode() })
+      const badge = leaflet
+        .marker(cluster.center, { icon, title: zone.label, interactive: isInspectMode() || (editable && isSelected), keyboard: isInspectMode() })
         .bindTooltip(escapeHtml(zone.label), { direction: "top", offset: [0, -16] })
         .on("click", (ev) => {
           if (isInspectMode()) {
@@ -269,6 +275,9 @@ export function renderFestivalPlanLayer({
           }
         })
         .addTo(group);
+      if (editable && (isInspectMode() || isSelected)) {
+        dragMarker(badge, cluster.center, zone.geometry, (next) => onSelectZone?.(zone.id, next), shapes.get(zone.id));
+      }
     } else {
       const icon = leaflet.divIcon({
         className: "",
@@ -300,7 +309,7 @@ export function renderFestivalPlanLayer({
           iconAnchor: [24, 13],
           html: `<div style="min-width:42px;height:26px;padding:0 6px;border-radius:9999px;background:${tone.bg};color:${tone.fg};border:${isSelected ? "3px solid #000000" : `2px solid ${tone.border}`};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;box-shadow:0 2px 5px rgba(0,0,0,.28);white-space:nowrap;">${escapeHtml(stand.number)}</div>`,
         });
-        leaflet
+        const badge = leaflet
           .marker(cluster.center, { icon, title: `${stand.number} ${stand.label}` })
           .bindTooltip(escapeHtml(stand.label), { direction: "top" })
           .on("click", (ev) => {
@@ -310,6 +319,9 @@ export function renderFestivalPlanLayer({
             }
           })
           .addTo(group);
+        if (editable && (isInspectMode() || isSelected)) {
+          dragMarker(badge, cluster.center, stand.geometry, (next) => onSelectStand?.(stand.id, next));
+        }
       } else {
         const icon = leaflet.divIcon({
           className: "",

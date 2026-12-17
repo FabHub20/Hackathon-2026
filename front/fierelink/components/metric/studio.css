@@ -401,3 +401,7 @@ body:has(.metric[open]) {
 .metric .leave button {
   margin: 12px 8px 0 0;
 }
+
+.metric .work-plane:active, .metric .work-plane:active [data-id] {
+  cursor: grabbing !important;
+}

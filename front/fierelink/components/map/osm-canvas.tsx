@@ -109,8 +109,8 @@ export function OsmCanvas({
   onSelectFair?: (slug: string) => void;
   onZoomIntoFair?: (slug: string, zoom: number) => void;
   onSelectSite?: (siteId: string) => void;
-  onSelectZone?: (id: string) => void;
-  onSelectStand?: (id: string) => void;
+  onSelectZone?: (id: string, moved?: MapGeometry) => void;
+  onSelectStand?: (id: string, moved?: MapGeometry) => void;
   onPickPoint?: (point: LatLngTuple) => void;
   onDrawRect?: (bounds: BoundsTuple) => void;
   onAddPolygonPoint?: (point: LatLngTuple) => void;
@@ -317,9 +317,10 @@ export function OsmCanvas({
       currentZoom,
       lodLevel,
       enableZoomLod,
+      editable: !!onPickPoint && !!onDrawRect,
       isInspectMode: () => callbacksRef.current.mode === "inspect",
-      onSelectZone: (id) => callbacksRef.current.onSelectZone?.(id),
-      onSelectStand: (id) => callbacksRef.current.onSelectStand?.(id),
+      onSelectZone: (id, moved) => callbacksRef.current.onSelectZone?.(id, moved),
+      onSelectStand: (id, moved) => callbacksRef.current.onSelectStand?.(id, moved),
     });
     renderDraftLayer(leaflet, map, group, mode, draftPoint, firstCorner, draftRect, draftPolygon, {
       selected: selectedVertex,
@@ -344,6 +345,8 @@ export function OsmCanvas({
     selectedVertex,
     vertexLabelTemplate,
     firstCorner,
+    onPickPoint,
+    onDrawRect,
     mode,
   ]);
 
