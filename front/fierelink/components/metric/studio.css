@@ -1,0 +1,407 @@
+dialog.metric[open] {
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  background: #fbf7f1;
+  color: #291c32;
+  font-size: 1rem;
+}
+body:has(.metric[open]) {
+  overflow: hidden;
+}
+.metric .studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  isolation: isolate;
+}
+.metric button,
+.metric input:not([hidden]) {
+  font: inherit;
+  min-height: 52px;
+  color: inherit;
+  background: white;
+  border: 1px solid #c9bdcf;
+  border-radius: 12px;
+  padding: 8px 14px;
+  min-width: 0;
+}
+.metric button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.15;
+  transition: background 0.15s;
+}
+.metric button svg,
+.metric .origin svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+.metric button:hover:not(:disabled) {
+  background: #f1eaf6;
+  color: #4a2863;
+  border-color: #5a3378;
+}
+.metric button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.metric button.strong,
+.metric button[aria-pressed="true"] {
+  background: #5a3378;
+  color: #fff;
+  border-color: #5a3378;
+}
+.metric button.strong:hover:not(:disabled) {
+  background: #3e2154;
+  color: white;
+}
+.metric button.danger {
+  color: #a4161a;
+}
+.metric :focus-visible {
+  outline: 3px solid #965307;
+  outline-offset: -3px;
+}
+.metric :is(header, nav, footer, .head, .vertex, .controls, .surface, .origin) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.metric header {
+  background: #3e2154;
+  padding: 10px 18px;
+  gap: 16px;
+  color: white;
+}
+.metric header button {
+  background: transparent;
+  border-color: #ffffff60;
+  min-width: 52px;
+}
+.metric header .site {
+  min-width: 0;
+  flex: 1;
+}
+.metric .site strong,
+.metric .site span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.metric .site strong,
+.metric h2 {
+  font: 800 1.24rem/1.1 var(--font-heading);
+}
+.metric .site span,
+.metric .private {
+  font-size: 0.85rem;
+  color: #f8ecd8;
+}
+.metric .private {
+  border: 1px solid #ffffff50;
+  border-radius: 40px;
+  padding: 5px 12px;
+}
+.metric header button.strong {
+  color: #291c32;
+  background: #edce95;
+  border-color: #edce95;
+}
+.metric nav {
+  background: white;
+  border-bottom: 1px solid #dacfe1;
+  padding: 8px 15px;
+  flex-shrink: 0;
+  overflow: auto;
+  gap: 6px;
+}
+.metric nav button {
+  border-color: transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.metric nav button:first-child {
+  margin-right: 8px;
+  border-color: #d6c9df;
+}
+.metric .workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.metric aside {
+  width: clamp(325px, 26vw, 405px);
+  overflow: auto;
+  background: white;
+  border-right: 1px solid #ccbed3;
+  padding: 0 18px 22px;
+  overscroll-behavior: contain;
+}
+.metric .head,
+.metric .vertex,
+.metric .surface {
+  justify-content: space-between;
+}
+.metric .head {
+  padding: 10px 0;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.metric .head button {
+  border: 0;
+}
+.metric h2,
+.metric h3,
+.metric p {
+  margin: 0;
+}
+.metric h3 {
+  margin-top: 7px;
+  font-size: 1rem;
+}
+.metric .stack,
+.metric .stack form,
+.metric fieldset {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.metric .summary {
+  padding: 16px 16px 12px;
+  border-radius: 16px;
+  background: #f3eef7;
+  color: #41235a;
+}
+.metric .summary strong {
+  font: 800 1.75rem/1.3 var(--font-heading);
+  display: block;
+  margin-bottom: 12px;
+}
+.metric .summary p,
+.metric .surface {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+.metric .summary p {
+  padding: 7px 0;
+  border-top: 1px solid #ddcfe8;
+}
+.metric .surface {
+  background: #e3efe8;
+  color: #1f4f39;
+  padding: 11px;
+  border-radius: 10px;
+}
+.metric .surface strong {
+  font-size: 1.2rem;
+}
+.metric .pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.metric label {
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+.metric input:not([hidden]) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.metric input[aria-invalid="true"] {
+  border: 2px solid #a4161a;
+}
+.metric .origin {
+  margin-top: 22px;
+  color: #62586a;
+  overflow-wrap: anywhere;
+}
+.metric .listing {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 9px 10px;
+}
+.metric .listing span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.metric .listing i {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background: #5a3378;
+  border-radius: 4px;
+}
+.metric i.boundary {
+  background: #2f6b4f;
+}
+.metric i.excluded {
+  background: #a4161a;
+}
+.metric i.stand {
+  background: #d5b57b;
+}
+.metric .sheet {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fbfaf7;
+}
+.metric .metric-bg,
+.metric .work-plane {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.metric .metric-bg {
+  pointer-events: none;
+  filter: saturate(0.7);
+}
+.metric .work-plane {
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+}
+.metric :is(.switch, .zoom, .scale, .north, .tile-warning, .metric-credit) {
+  position: absolute;
+  z-index: 2;
+  background: white;
+  box-shadow: 0 3px 12px #291b3521;
+}
+.metric .switch,
+.metric .zoom {
+  display: flex;
+  gap: 3px;
+  border-radius: 15px;
+  padding: 4px;
+  left: 16px;
+  top: 16px;
+}
+.metric .switch button,
+.metric .zoom button {
+  border-color: transparent;
+  min-width: 52px;
+}
+.metric .zoom {
+  flex-direction: column;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 14px;
+}
+.metric .scale {
+  bottom: 15px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-radius: 9px;
+  padding: 7px 12px;
+  pointer-events: none;
+}
+.metric .scale span {
+  border: 2px solid #37223e;
+  border-top: none;
+  line-height: 1.2;
+  font-size: 14px;
+  text-align: center;
+  white-space: nowrap;
+}
+.metric .north {
+  right: 20px;
+  top: 14px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  pointer-events: none;
+}
+.metric .north:before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 18px;
+  background: linear-gradient(90deg, #5a3378 50%, #d5b57b 50%);
+  clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%);
+}
+.metric .metric-credit {
+  bottom: 0;
+  right: 0;
+  font-size: 12px;
+  padding: 1px 5px;
+  color: #452253;
+}
+.metric .tile-warning {
+  bottom: 68px;
+  left: 10px;
+  padding: 4px;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.metric footer,
+.metric .warning {
+  background: white;
+  border-top: 1px solid #dacfe1;
+  padding: 8px 16px;
+  min-height: 54px;
+  font-size: 0.9rem;
+}
+.metric footer b {
+  margin-left: auto;
+  color: #5a3378;
+  white-space: nowrap;
+}
+.metric .warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a4161a;
+  gap: 10px;
+}
+.metric .controls {
+  flex-wrap: wrap;
+}
+.metric .leave {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #291c3266;
+  z-index: 6;
+}
+.metric .leave section {
+  padding: 24px;
+  max-width: 95vw;
+  background: white;
+  border-radius: 18px;
+}
+.metric .leave button {
+  margin: 12px 8px 0 0;
+}
+
+.metric .work-plane:active, .metric .work-plane:active [data-id] {
+  cursor: grabbing !important;
+}

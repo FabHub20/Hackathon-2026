@@ -9,11 +9,11 @@ import { logout } from "./actions";
 async function DashboardFrame({ children }: { children: React.ReactNode }) {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   const { user, organizations, fairs } = await loadDashboardContext(locale);
-  const isOrganizer =
-    user.is_platform_admin || organizations.some((org) => org.role === "organizer");
-  const roleLabel = isOrganizer
-    ? dict.enums.memberRole.organizer
-    : dict.enums.memberRole.volunteer;
+  const roleLabel = user.is_platform_admin
+    ? dict.admin.adminBadge
+    : organizations.some((org) => org.role === "organizer")
+      ? dict.enums.memberRole.organizer
+      : dict.enums.memberRole.volunteer;
 
   const logoutSlot = (
     <form action={logout.bind(null, locale)}>

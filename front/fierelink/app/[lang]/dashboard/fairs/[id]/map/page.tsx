@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MetricPage } from "@/components/metric/page";
 import { Suspense } from "react";
 
 import { DashboardSection, EmptyState } from "@/components/dashboard/shell";
@@ -33,6 +34,9 @@ async function FairMapEditorContent({ params, searchParams }: Props) {
   ]);
   const t = dict.dashboard;
   const { headers } = await requireUser(locale);
+  if (typeof query.atelier === "string") {
+    return <MetricPage siteId={query.atelier} fairId={id} locale={locale} headers={headers} />;
+  }
   const [sites, registrations, exhibitors] = await Promise.all([
     allPages(async (limit, offset) =>
       expectData(

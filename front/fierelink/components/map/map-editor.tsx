@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricLink } from "@/components/metric/entry";
 import { useState } from "react";
 
 import { CrudForm } from "@/components/dashboard/crud-form";
@@ -99,7 +100,7 @@ export function MapEditor({
 
   const zoneOverlays: MapZoneOverlay[] = siteZones
     .map((zone) => {
-      const geometry = parseGeometry(zone.map_geometry);
+      const geometry = editingZone?.id === zone.id && zoneGeom ? zoneGeom : parseGeometry(zone.map_geometry);
       if (!geometry) return null;
       return {
         id: zone.id,
@@ -112,7 +113,7 @@ export function MapEditor({
 
   const standOverlays: MapStandOverlay[] = siteStands
     .map<MapStandOverlay | null>((stand) => {
-      const geometry = parseGeometry(stand.map_geometry);
+      const geometry = editingStand?.id === stand.id && standGeom ? standGeom : parseGeometry(stand.map_geometry);
       if (!geometry) return null;
       const occ = occupancy[stand.id];
       const tone: MapStandOverlay["tone"] =
@@ -196,6 +197,7 @@ export function MapEditor({
 
   return (
     <div className="space-y-8">
+      {activeSite && <MetricLink site={activeSite.id} locale={locale} />}
       {sites.length > 1 && (
         <div role="group" aria-label={t.selectSite} className="flex flex-wrap gap-3">
           {sites.map((site) => (
@@ -256,7 +258,7 @@ export function MapEditor({
                 ? t.mapPolygonEditHint
                 : fill(t.mapDrawPolygonHint, { count: polygonDraft.length }))}
           {editorMode === "stand" && (standGeom ? t.mapGeometrySet : t.mapPlaceStandHint)}
-          {editorMode === "inspect" && t.mapEditorIntro}
+          {editorMode === "inspect" && t.mapDragHint}
         </p>
 
         <OsmCanvas
@@ -279,13 +281,13 @@ export function MapEditor({
           selectedVertex={polygon.selectedVertex}
           vertexLabelTemplate={t.mapVertexLabel}
           draftPoint={editorMode === "stand" ? draftPoint : null}
-          onSelectZone={(id) => {
+          onSelectZone={(id, moved) => {
             const found = siteZones.find((z) => z.id === id);
-            if (found) selectZoneForEdit(found);
+            if (found) selectZoneForEdit(moved ? { ...found, map_geometry: moved } : found);
           }}
-          onSelectStand={(id) => {
+          onSelectStand={(id, moved) => {
             const found = siteStands.find((s) => s.id === id);
-            if (found) selectStandForEdit(found);
+            if (found) selectStandForEdit(moved ? { ...found, map_geometry: moved } : found);
           }}
           onDrawRect={(bounds) => {
             polygon.reset();
