@@ -1,4 +1,8 @@
 {
+  "admin": {
+    "platformAdmin": "Super amministratore",
+    "adminBadge": "Super amministratore"
+  },
   "meta": {
     "title": "FiereLink",
     "description": "E fiere di Corsica : espunitori, partenarii, visitatori è urganizatori vuluntarii."

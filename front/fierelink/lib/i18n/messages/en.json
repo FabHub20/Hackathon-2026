@@ -1,4 +1,8 @@
 {
+  "admin": {
+    "platformAdmin": "Super Administrator",
+    "adminBadge": "Super Administrator"
+  },
   "meta": {
     "title": "FiereLink",
     "description": "Corsican rural fairs: exhibitors, partners, bookings and interactive maps."
