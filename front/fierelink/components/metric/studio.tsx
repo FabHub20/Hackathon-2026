@@ -11,6 +11,7 @@ import { Workbench } from "./workbench";
 import {
   corners,
   defaults,
+  draftError,
   surface,
   legacy,
   length,
@@ -29,23 +30,19 @@ import {
   type Draft,
 } from "./geometry";
 import { fit, initialCamera, type Camera } from "./view";
+import { RowAction } from "./row-dialog";
 import { saveMetric } from "./save";
 import "./studio.css";
 import "./responsive.css";
 
-export function Studio({
-  initial,
-  site,
-  locale,
-  back,
-  references,
-}: {
+type StudioProps = {
   initial: Snapshot;
   site: Schemas["SiteRead"];
   locale: Locale;
   back: string;
   references: Reference[];
-}) {
+};
+export function Studio({ initial, site, locale, back, references }: StudioProps) {
   const t = messages(locale),
     router = useRouter();
   const [doc, write] = useState(initial.document),
@@ -119,16 +116,9 @@ export function Studio({
     else router.replace(back);
   }
   function update(next: Draft) {
-    if (
-      next.areas.length > 128 ||
-      next.stands.length > 1000 ||
-      next.areas.reduce((n, a) => n + a.rings.flat().length, 0) > 10000
-    ) {
-      error(t.badFile);
-      return false;
-    }
-    if (next.stands.some((s) => Math.hypot(s.x, s.y) + Math.hypot(s.width, s.depth) / 2 > 2000000)) {
-      error(t.numeric);
+    const issue = draftError(next);
+    if (issue) {
+      error(t[issue]);
       return false;
     }
     error("");
@@ -302,14 +292,28 @@ export function Studio({
               {current ? (
                 <div key={current.id} className="stack">
                   {current.kind === "stand" ? (
-                    <BoothForm
-                      item={current}
-                      t={t}
-                      fmt={fmt}
-                      onChange={(s) =>
-                        update({ ...doc, stands: doc.stands.map((b) => (b.id === s.id ? s : b)) })
-                      }
-                    />
+                    <>
+                      <RowAction
+                        source={current}
+                        existing={doc.stands}
+                        t={t}
+                        fmt={fmt}
+                        create={(copies) => {
+                          if (update({ ...doc, stands: [...doc.stands, ...copies] })) {
+                            reset();
+                            fitAll({ ...doc, areas: [], stands: [current, ...copies] });
+                          }
+                        }}
+                      />
+                      <BoothForm
+                        item={current}
+                        t={t}
+                        fmt={fmt}
+                        onChange={(s) =>
+                          update({ ...doc, stands: doc.stands.map((b) => (b.id === s.id ? s : b)) })
+                        }
+                      />
+                    </>
                   ) : (
                     <AreaForm
                       item={current}

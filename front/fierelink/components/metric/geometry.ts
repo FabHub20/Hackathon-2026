@@ -202,3 +202,17 @@ export const defaults: Stand = {
   y: 0,
   angle: 0,
 };
+
+export function draftError(next: Draft) {
+  if (
+    next.areas.length > 128 ||
+    next.stands.length > 1000 ||
+    next.areas.reduce((n, a) => n + a.rings.flat().length, 0) > 10000
+  ) {
+    return "badFile" as const;
+  }
+  if (next.stands.some((s) => Math.hypot(s.x, s.y) + Math.hypot(s.width, s.depth) / 2 > 2000000)) {
+    return "numeric" as const;
+  }
+  return null;
+}

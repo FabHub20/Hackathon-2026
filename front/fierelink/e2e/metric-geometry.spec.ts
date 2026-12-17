@@ -46,3 +46,36 @@ test("GeoJSON holes and overlapping exclusions count only once", () => {
     ]),
   ).toBe(false);
 });
+
+import { numbering, planRow } from "../components/metric/row";
+test("row spacing is edge to edge, includes original and follows its rotation", () => {
+  const input = { count: "15", spacing: "50", side: 1 as const, ...numbering("A01") };
+  for (const angle of [0, 3700, 9000, 27000]) {
+    const source = { ...defaults, angle };
+    const row = planRow(source, [source], input);
+    if ("error" in row) throw Error(row.error);
+    expect(row.length).toBe(44500);
+    expect(row.copies).toHaveLength(14);
+    expect(row.copies.at(-1)?.name).toBe("A15");
+    row.copies.forEach((s, i) => {
+      expect(s.angle).toBe(angle);
+      expect(Math.abs(Math.hypot(s.x, s.y) - 3000 * (i + 1))).toBeLessThan(1);
+    });
+  }
+  const left = planRow(defaults, [defaults, { ...defaults, name: "A02", x: 9999 }], {
+    ...input,
+    spacing: "0",
+    side: -1,
+  });
+  if ("error" in left) throw Error(left.error);
+  expect(left.copies[0]).toMatchObject({ name: "A03", x: -2500, y: 0 });
+  for (const change of [
+    { count: "1" },
+    { count: "1001" },
+    { spacing: "-1" },
+    { spacing: "" },
+    { spacing: "200000" },
+  ]) {
+    expect(planRow(defaults, [defaults], { ...input, ...change })).toHaveProperty("error");
+  }
+});

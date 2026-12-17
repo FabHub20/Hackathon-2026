@@ -1,0 +1,72 @@
+.metric .row-dialog {
+  color: #291c32;
+  background: white;
+  width: min(510px, 94vw);
+  max-height: 94dvh;
+  border: none;
+  border-radius: 18px;
+  margin: auto;
+  padding: clamp(14px, 4vw, 24px);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.metric .row-dialog::backdrop {
+  background: #24132c88;
+}
+.metric .row-dialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.metric .row-dialog h2 {
+  font-size: 1.35rem;
+}
+.metric .row-dialog p {
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+.metric .row-dialog .pairs {
+  align-items: end;
+}
+.metric .row-dialog .pairs button {
+  height: 100%;
+  padding-inline: 6px;
+}
+.metric .row-preview {
+  background: #f4eff7;
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.metric .row-preview div,
+.metric .row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.metric .row-preview strong {
+  font-size: 1.3rem;
+}
+.metric .row-preview svg {
+  width: 100%;
+  height: 28px;
+}
+.metric .row-preview [role="alert"] {
+  color: #991b1b;
+}
+.metric .row-dialog summary {
+  padding-block: 12px;
+  color: #5a3378;
+  cursor: pointer;
+  font-weight: 700;
+}
+.metric .row-actions button {
+  flex: 1 1 auto;
+}
+.metric .row-dialog button[aria-pressed] {
+  transition: none;
+}
