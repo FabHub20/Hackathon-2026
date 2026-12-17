@@ -1,4 +1,8 @@
 {
+  "admin": {
+    "platformAdmin": "Super amministratore",
+    "adminBadge": "Super amministratore"
+  },
   "meta": {
     "title": "FiereLink",
     "description": "E fiere di Corsica : espunitori, partenarii, visitatori è urganizatori vuluntarii."
@@ -553,10 +557,11 @@
     "mapModeInspect": "Cunsultà",
     "mapModeDrawZone": "Disegnà una zona (2 clic)",
     "mapModePlaceStand": "Piazzà un stand (1 clic)",
+    "mapDragHint": "Trascinate u numeru di u stand o u simbulu di a zona è arregistrate in u furmulariu.",
     "mapDrawHintFirst": "Cliccate nant'à u primu cantone di a zona nant'à a carta.",
     "mapDrawHintSecond": "Cliccate nant'à u cantone oppostu per compie u rettangulu di a zona.",
     "mapPlaceStandHint": "Cliccate nant'à a carta à u locu esattu di u stand.",
-    "mapGeometrySet": "Pusizione arregistrata nant'à a carta.",
+    "mapGeometrySet": "Pusizione nant’à a carta. Cunfirmate u furmulariu per arregistrà e mudifiche.",
     "mapGeometryClear": "Cancellà a pusizione",
     "zonesTitle": "Zone di u situ",
     "addZone": "Aghjunghje una zona",

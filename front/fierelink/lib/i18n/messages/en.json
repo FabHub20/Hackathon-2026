@@ -1,4 +1,8 @@
 {
+  "admin": {
+    "platformAdmin": "Super Administrator",
+    "adminBadge": "Super Administrator"
+  },
   "meta": {
     "title": "FiereLink",
     "description": "Corsican rural fairs: exhibitors, partners, bookings and interactive maps."
@@ -214,6 +218,8 @@
     "welcomeStep3": "Publish the program and welcome exhibitors"
   },
   "dashboard": {
+    "mapGeometrySet": "Position on the map. Submit the form to save changes.",
+    "mapDragHint": "Drag a booth number or zone symbol, then save in the form.",
     "title": "Dashboard",
     "navMoreActions": "Show more actions",
     "navLessActions": "Hide other actions",
